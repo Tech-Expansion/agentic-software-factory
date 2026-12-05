@@ -1,0 +1,13 @@
+{
+  "name": "asf",
+  "owner": { "name": "Tech Expansion" },
+  "description": "Agentic Software Factory, as an installable Claude Code plugin.",
+  "plugins": [
+    {
+      "name": "asf",
+      "source": "./",
+      "description": "A small AI dev team, led by a product owner, that builds a new idea or maintains your existing project in sprints.",
+      "category": "development"
+    }
+  ]
+}

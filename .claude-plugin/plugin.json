@@ -1,0 +1,9 @@
+{
+  "name": "asf",
+  "version": "0.0.1",
+  "description": "Agentic Software Factory: a small AI dev team, led by a product owner, that builds a new idea or maintains your existing project in sprints, unattended or with you.",
+  "author": { "name": "Tech Expansion" },
+  "repository": "https://github.com/Tech-Expansion/agentic-software-factory",
+  "license": "MIT",
+  "keywords": ["agents", "team", "product-owner", "sprints", "autonomous"]
+}

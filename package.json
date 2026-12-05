@@ -1,0 +1,20 @@
+{
+  "name": "agentic-software-factory",
+  "version": "0.0.1",
+  "description": "The asf command for the Agentic Software Factory plugin: unattended runs, the merge gate and the board.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "asf": "scripts/asf.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tech-Expansion/agentic-software-factory.git"
+  }
+}
