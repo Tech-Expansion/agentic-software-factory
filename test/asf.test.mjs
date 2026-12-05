@@ -33,9 +33,11 @@ function ticket(dir, id, fields = {}) {
   );
 }
 
-function team(dir, checks) {
+function team(dir, checks, setup) {
   const p = join(dir, '.asf', 'team.md');
-  writeFileSync(p, readFileSync(p, 'utf8').replace(/^checks:.*$/m, `checks: ${checks}`));
+  let s = readFileSync(p, 'utf8').replace(/^checks:.*$/m, `checks: ${checks}`);
+  if (setup) s = s.replace(/^setup:.*$/m, `setup: ${setup}`);
+  writeFileSync(p, s);
 }
 
 test('init sets up .asf, the settings and .gitignore without touching what exists', () => {
@@ -98,6 +100,38 @@ test('work, start, merge and answer: a ticket from ready to main', () => {
   const t3 = readFileSync(join(dir, '.asf/tickets/T-3.md'), 'utf8');
   assert.match(t3, /^status: ready$/m);
   assert.match(t3, /## Owner\n\n- \d{4}-\d\d-\d\d owner: approve/);
+});
+
+test('start: setup may fail before the project has code, and a real failure leaves nothing half made', () => {
+  const { dir, g } = repo();
+  asf(dir, ['init']);
+  team(dir, 'true', 'node -e "process.exit(require(\'fs\').existsSync(\'package.json\') ? 0 : 3)"');
+  ticket(dir, 'T-1');
+  ticket(dir, 'T-2');
+  g('add', '-A');
+  g('commit', '-q', '-m', 'onboard');
+
+  // Only the team's records on main: the scaffold ticket starts without setup.
+  const first = asf(dir, ['start', 'T-1']);
+  assert.equal(first.status, 0, first.stderr);
+  assert.match(first.stdout, /as expected before the project has code/);
+  assert.ok(existsSync(join(dir, '.asf/worktrees/T-1')));
+
+  // Once main has code, a failing setup is an error, and the next start tries again from scratch.
+  writeFileSync(join(dir, 'index.js'), '');
+  g('add', '-A');
+  g('commit', '-q', '-m', 'code');
+  const second = asf(dir, ['start', 'T-2']);
+  assert.notEqual(second.status, 0);
+  assert.match(second.stderr, /setup .* failed for T-2/);
+  assert.ok(!existsSync(join(dir, '.asf/worktrees/T-2')), 'worktree removed');
+  assert.equal(g('branch', '--list', 'asf/T-2').stdout.trim(), '', 'branch removed');
+  assert.match(readFileSync(join(dir, '.asf/tickets/T-2.md'), 'utf8'), /^status: ready$/m);
+
+  writeFileSync(join(dir, 'package.json'), '{}');
+  g('add', '-A');
+  g('commit', '-q', '-m', 'manifest');
+  assert.equal(asf(dir, ['start', 'T-2']).status, 0);
 });
 
 test('work: an active sprint with nothing left is closed; a done one is planned only when asked', () => {

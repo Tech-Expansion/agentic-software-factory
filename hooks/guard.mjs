@@ -6,10 +6,8 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { findRoot, readTeam } from '../scripts/lib.mjs';
+import { RECORDS, findRoot, readTeam } from '../scripts/lib.mjs';
 
-// The team's records, which the product owner commits on main. Code goes through asf merge.
-const STATE = /^(\.asf\/|docs\/|GLOSSARY\.md$|CODING_STANDARDS\.md$|README\.md$|\.gitignore$|\.claude\/settings\.json$)/;
 
 /** The folder a git command runs in: `git -C <dir>`, or a leading `cd <dir> &&`. */
 function gitDir(segment, cwd) {
@@ -63,7 +61,7 @@ export function check(command, cwd, team, env = { branchAt, staged }) {
       const b = here();
       if (b === production) return `${production} moves only on the owner's release.`;
       if (b === main) {
-        const code = env.staged(d).filter((f) => !STATE.test(f));
+        const code = env.staged(d).filter((f) => !RECORDS.test(f));
         if (code.length) return `Only the team's records (.asf/, docs) are committed on ${main}. Code goes through a ticket: asf start <id>, then asf merge <id>. Staged: ${code.slice(0, 5).join(', ')}`;
       }
     }

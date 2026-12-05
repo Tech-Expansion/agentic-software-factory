@@ -64,6 +64,9 @@ export function readTeam(root) {
   };
 }
 
+/** The team's records, committed on main by the product owner. Everything else is code, which goes through asf merge. */
+export const RECORDS = /^(\.asf\/|docs\/|GLOSSARY\.md$|CODING_STANDARDS\.md$|README\.md$|\.gitignore$|\.claude\/settings\.json$)/;
+
 export const STATUSES = ['draft', 'ready', 'doing', 'waiting-owner', 'done', 'dropped'];
 
 export function loadTickets(root) {

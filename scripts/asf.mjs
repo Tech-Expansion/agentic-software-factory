@@ -11,6 +11,7 @@ import {
   frontier,
   git,
   latestSprint,
+  RECORDS,
   loadTickets,
   readTeam,
   setField,
@@ -170,7 +171,17 @@ function start(id) {
     git(r, exists ? ['worktree', 'add', '-q', path, branch] : ['worktree', 'add', '-q', '-b', branch, path, team.main]);
     if (team.setup) {
       const s = sh(path, team.setup);
-      if (!s.ok) fail(`setup failed in ${path}:\n${tail(s.out)}`);
+      // A new project has only the team's records until its first ticket scaffolds the code, so there is nothing
+      // for setup to install yet.
+      const noCode = () => git(r, ['ls-tree', '-r', '--name-only', team.main]).split('\n').filter(Boolean).every((f) => RECORDS.test(f));
+      if (!s.ok && noCode()) {
+        console.log(`note: setup (\`${team.setup}\`) failed, as expected before the project has code; the ticket goes on without it`);
+      } else if (!s.ok) {
+        // Nothing half made is left behind, so the next start runs setup again.
+        git(r, ['worktree', 'remove', '--force', path], true);
+        if (!exists) git(r, ['branch', '-q', '-D', branch], true);
+        fail(`setup (\`${team.setup}\`) failed for ${id}:\n${tail(s.out)}`);
+      }
     }
   }
   if (t.status !== 'doing') setStatus(t.file, 'doing');

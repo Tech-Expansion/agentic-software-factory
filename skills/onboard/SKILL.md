@@ -23,7 +23,8 @@ Ask the owner one question: **is this a new idea, or an existing project the tea
 3. Write `.asf/context/product.md`: the problem, the users, the hypothesis, the success metric, what is out of scope.
 4. Have the `tech-lead` choose the stack from those two files and the owner's constraints (budget, hosting, devices,
    integrations). It records an ADR in `docs/adr/` and fills `.asf/context/tech.md` and the `setup` and `checks`
-   lines of `.asf/team.md`.
+   lines of `.asf/team.md`. The first ticket scaffolds the project so that `setup` and `checks` pass; until it lands,
+   `asf start` lets `setup` fail.
 
 ## 1b. An existing project
 
