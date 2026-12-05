@@ -1,100 +1,152 @@
 # Agentic Software Factory (ASF)
 
-**Describe the app you want. A small team of AI agents builds it, tests it, and asks you only the decisions that are
-yours to make.**
+**A small AI dev team for your project.** A product owner leads three to eight agents (researcher, tech lead,
+developers, QA, DevOps). They build a new idea, or maintain the parts of an existing project you hand them, in
+sprints. It runs on your own Claude Code subscription, with you or unattended, day and night.
 
-> Status: 0.1, experimental. It works end to end, but it is new: expect rough edges, and keep an eye on what it
-> builds. Not yet on npm.
-
-Think of it as hiring a small software agency, except the agency is a team of AI agents that works on your own
-computer, with the AI subscription you already have.
-
-- **You are the owner.** You explain what you want, answer questions about it, and decide when it goes live.
-- **The team does the rest.** It plans the work, writes the code and the tests, reviews itself, and fixes what fails.
-- **You see it grow.** Every finished piece lands in a test version on its own; the real one changes only when you
-  release.
-
-## Before you start
-
-- A Mac, Linux or Windows computer
-- A **Claude** subscription (Pro or Max), or a **ChatGPT** subscription that includes Codex
-- [Node.js](https://nodejs.org) 22 or later, git, and [Claude Code](https://claude.com/claude-code) or Codex,
-  installed and signed in. If that line means nothing to you, ask someone technical for 15 minutes, once.
+> Status: 2.0 alpha. A Claude Code plugin plus a small `asf` command. v1, a standalone runner, is in git history
+> ([why it changed](docs/adr/0015-v2-a-plugin-with-a-product-owner-who-orchestrates.md)).
 
 ## Install
 
+You need Claude Code, signed in, plus Node.js 22 or later and git.
+
 ```bash
-git clone https://github.com/Tech-Expansion/agentic-software-factory.git
+claude plugin marketplace add Tech-Expansion/agentic-software-factory
 ```
 
 ```bash
-cd agentic-software-factory
+claude plugin install asf@asf
 ```
+
+Or, inside Claude Code: `/plugin install asf --marketplace Tech-Expansion/agentic-software-factory`.
+
+Then the `asf` command, which runs the team unattended and guards the merge:
 
 ```bash
-npm install && npm run build && npm link
+npm install -g github:Tech-Expansion/agentic-software-factory
 ```
 
-## Getting started
-
-Open a terminal and type the commands below. Each one prints what it did and what to do next.
-
-**1. Create a project** (`my-idea` is any name you like):
+Recommended: [mattpocock-skills](https://github.com/mattpocock/skills). The team uses its TDD, code review, debugging,
+grilling and domain-modelling skills when they are installed.
 
 ```bash
-asf init my-idea
+claude plugin install mattpocock-skills@claude-plugins-official
 ```
+
+Optional, to save Claude tokens: Codex, opencode or Gemini CLI for delegated work, and a Chrome profile signed in to
+ChatGPT, Gemini or NotebookLM for research.
+
+## Start
+
+In your repository (or a new, empty one):
 
 ```bash
-cd my-idea
+asf init
 ```
 
-**2. Talk the idea through.** This opens a conversation with the product owner agent who researches market automatically. Answer in your own words; when you
-are not sure, say "decide for me".
+Then open `claude` there, trust the folder when it asks, and run:
+
+```text
+/asf:onboard
+```
+
+It asks whether this is a **new idea** or an **existing project**:
+
+- **New idea:** an interview, a market scan with sources, and a stack chosen by the tech lead.
+- **Existing project:** it maps the code first, then asks which part the team owns.
+
+Either way you end with `.asf/team.md` (roles, models, tools, scope), `.asf/context/` (product, market, tech, ops,
+roadmap) and a first sprint of tickets.
+
+## The loop
+
+```mermaid
+flowchart LR
+  P["/asf:plan"] --> R["/asf:run"] --> V["/asf:review"] --> T["/asf:retro"] --> P
+```
+
+- **Plan:** the product owner reads the context and the last retro, sets a sprint goal and slices it into tickets.
+- **Run:** each ticket is built in its own worktree, then checked. Every ticket gets the project's checks and the
+  tech lead's review. Normal tickets also get QA with evidence. Risky ones (money, keys, data, anything
+  irreversible) get a plan and tests written first, and wait for your approval.
+- **Review:** what shipped, with evidence, and what waits for you.
+- **Retro:** what went well and what went badly. Fixes go to checks and scripts first, prompts last.
+
+You can run each step yourself in Claude Code, or leave the team working:
 
 ```bash
-asf discover
+asf loop
 ```
 
-**3. Check the plan.** It tells you if anything is missing, and how to save the plan so the team can see it.
+It starts `/asf:run` whenever there is work and spends nothing while there is none. When your usage limit runs out it
+waits for the reset, then resumes where it stopped: all state is in files and worktrees. To keep it running after you
+close the terminal, use `tmux`, or `nohup asf loop >> .asf/runs/loop.log 2>&1 &`. On a Linux server, use a systemd
+user service with `ExecStart=asf loop` and `WorkingDirectory=` your repository. For cron, use `asf loop --once`.
+
+Check in any time:
 
 ```bash
-asf validate
+asf status
 ```
 
-**4. Let the team work.** Leave this window open. Press Ctrl-C to stop it; it picks up where it was next time.
+To answer a question or approve a risky ticket:
 
 ```bash
-asf run --watch
+asf answer T-7 approve
 ```
 
-**5. Check in, any time, in a second window.** The board shows what each piece of work is doing and, under
-"Waiting for you", every decision the team needs, with the exact command that gives it.
-
-```bash
-asf
-```
-
-**6. Go live** when you are happy with what is on the test version:
+To ship main to production:
 
 ```bash
 asf release
 ```
 
-## Is it safe?
+## What you decide, and what is enforced
 
-Each piece is built in its own copy of your code, and only you put a release live. By default the commands an agent
-runs can reach what you can reach on your computer, like any coding agent you run yourself. For a product with keys,
-money or personal data, turn on the sandbox: [how](ARCHITECTURE.md#the-sandbox).
+You decide scope and priorities, anything that costs money, anything that cannot be undone, and releases. The team
+decides the rest, and asks you in business terms with a recommendation.
 
-## Learn more
+Enforced whatever a model says:
 
-- [The owner's guide](docs/owners-guide.md): the team, an example from idea to release, giving decisions, questions
-  people ask, the words you will see
-- [ARCHITECTURE.md](ARCHITECTURE.md): how it works inside, every command and setting, platforms, known limits
-- [docs/roadmap.md](docs/roadmap.md): what works, how it is measured, what is next
-- [docs/adr/](docs/adr/): the decisions behind it, and why
-- [AGENTS.md](AGENTS.md): working on the factory itself
+- **Production moves only when you run `asf release`.** The plugin's hook refuses pushes, merges and commits to it.
+  Add branch protection on your remote as well.
+- **Code reaches main only through `asf merge`.** It runs your checks and refuses changes that look like secrets. On
+  risky tickets it also refuses changes that delete or skip tests.
+- **No force pushes, rewritten main or deleted branches.** The team commits only its records (`.asf/`, docs) on
+  main.
+- **No reading `.env` or your SSH, AWS or `gh` credentials.** These are permission rules in `.claude/settings.json`.
+
+Agents run commands with your user's access, like any coding agent you run yourself. For a project with keys, money
+or personal data, turn on Claude Code's sandbox in its settings.
+
+In your own sessions in an ASF project, `ASF_GUARD=off claude` turns the hook off. Never set it for the loop.
+
+## Commands
+
+| | |
+| --- | --- |
+| `asf init` | Set up `.asf/` and the project's Claude Code permissions |
+| `asf status [--json]` | The board: sprint, tickets, what waits for you, the loop |
+| `asf answer <id> <text>` | Answer a ticket waiting for you; it goes back to the team |
+| `asf loop [--interval s] [--once] [--model m]` | Keep the team working unattended |
+| `asf release [--dry]` | Move production to main: a pull request if `remote` is set, a fast-forward if not |
+| `asf start <id>`, `asf merge <id>`, `asf work` | Used by the team |
+
+In Claude Code: `/asf:onboard`, `/asf:plan`, `/asf:run`, `/asf:review`, `/asf:retro`.
+
+## Inside
+
+| | |
+| --- | --- |
+| `agents/` | Researcher, tech lead, developer, QA, DevOps. The product owner is the main session |
+| `skills/` | `product-owner` (how the PO works), `onboard`, `plan`, `run`, `review`, `retro`, `research`, `delegate`, `verify` |
+| `hooks/` | The guard on production, history and the merge gate |
+| `scripts/asf.mjs` | The `asf` command. No dependencies |
+| `templates/` | What `asf init` puts in a project |
+| `docs/adr/` | Why it is built this way |
+
+Working on ASF itself: [AGENTS.md](AGENTS.md).
 
 ## License
 

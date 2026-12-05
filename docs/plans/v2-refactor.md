@@ -172,9 +172,10 @@ docs/adr/            decisions
 
 ```text
 .claude-plugin/plugin.json
-agents/          product-owner.md, researcher.md, tech-lead.md, developer.md, qa.md, devops.md
-skills/          onboard, plan-sprint, run-sprint, review-sprint, retro, delegate, research-market, verify-like-a-user
-hooks/           stop-checks, guard-production
+agents/          researcher.md, tech-lead.md, developer.md, qa.md, devops.md (the PO is the main session)
+skills/          product-owner, onboard, plan, run, review, retro, research, delegate, verify
+hooks/           guard.mjs: production, history and the merge gate
+scripts/         asf.mjs: init, status, answer, loop, release, start, merge (no dependencies)
 templates/       team.md, context/*, ticket.md, sprint.md
 docs/adr/        0001 to 0014 kept as history; 0015 records v2
 README.md        install, the two ways in, the loop, one page
